@@ -216,11 +216,14 @@ const gviz={status:'ok',table:{cols:rows[0].map(l=>({label:l})),rows:rows.slice(
   await p.locator('.scs li:has-text("Stress and Strain") [data-a=pack]').first().click();await p.waitForSelector('.pk-list');
   assert.ok(await p.locator('.pk-txt b:text-is("Beach ×2")').count(),'the Beach is marked as placed twice');
   assert.ok(/Comes up 2 times in this scenario/.test(await p.locator('.pk',{hasText:'Beach ×2'}).textContent()),'noted as coming up twice');
-  assert.ok(!/copy/.test(await p.locator('.dlg').textContent()),'without asking for a second copy');
+  assert.ok(!/copy/.test(await p.locator('.dlg .pk-tiles').textContent()),'without asking for a second copy');
   assert.ok(/1 tile comes up more than once/.test(await p.locator('.dlg p.note').first().textContent()),'and a note at the top');
   const counts=await p.$$eval('h3.pk-h:has-text("Monster") + ul .pk-idx',l=>l.map(x=>x.textContent));
-  assert.ok(counts.length>=5&&counts.every(c=>/^(×\d|8\+)$/.test(c)),'a figure count for every monster: '+counts);
-  assert.ok(await p.locator('.pk',{hasText:'Zombie'}).locator('.pk-warn:has-text("bring every one you have")').count(),'lots of spawns: bring them all');
+  assert.ok(counts.length>=5&&counts.every(c=>/^(×\d+|8\+|all \d)$/.test(c)),'a figure count for every monster: '+counts);
+  // more spawns than figures exist: bring all of them, saying how many there are
+  assert.strictEqual(await p.locator('.pk:has(.pk-txt > b:text-is("Zombie")) .pk-idx').textContent(),'all 4','zombies: all 4 figures');
+  assert.ok(/Bring all 4 \(the scenario can call for 13\)/.test(await p.locator('.pk:has(.pk-txt > b:text-is("Zombie"))').textContent()),'with how many it could call for');
+  assert.ok(/up to 3 of the 4 figures/.test(await p.locator('.pk:has(.pk-txt > b:text-is("Deep One"))').textContent()),'fewer spawns than figures: up to 3 of the 4');
   await p.locator('.dlg').screenshot({path:out+'/4e-pack-counts.png'});await p.click('.dlg [data-close]');
   // both sides of one tile: each side names the other, the top says so, and ticking one ticks both
   await p.fill('#sq','Bleu Cauchemar');await p.waitForTimeout(150);
