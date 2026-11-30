@@ -210,6 +210,16 @@ const gviz={status:'ok',table:{cols:rows[0].map(l=>({label:l})),rows:rows.slice(
   await p.keyboard.press('Escape');assert.strictEqual(await p.locator('.lb').count(),0,'large view closed');assert.ok(await p.locator('.pk-list').count(),'packing list still open');
   await p.locator('.pk-txt').first().click();assert.ok(/^1 of /.test(await p.textContent('.pk-count')),'row tap ticks');
   await p.click('[data-pk=clear]');await p.click('.dlg [data-close]');
+  // a tile placed twice is marked, with a note at the top; monsters show how many figures the scenario can call for
+  await p.fill('#sq','Stress and Strain');await p.waitForTimeout(150);
+  await p.locator('.scs li:has-text("Stress and Strain") [data-a=pack]').first().click();await p.waitForSelector('.pk-list');
+  assert.ok(await p.locator('.pk-txt b:text-is("Beach ×2")').count(),'the Beach is marked as placed twice');
+  assert.ok(/Placed 2 times/.test(await p.locator('.pk',{hasText:'Beach ×2'}).textContent()),'with what to do about it');
+  assert.ok(/1 tile may need a second copy/.test(await p.locator('.dlg p.note').first().textContent()),'and a note at the top');
+  const counts=await p.$$eval('h3.pk-h:has-text("Monster") + ul .pk-idx',l=>l.map(x=>x.textContent));
+  assert.ok(counts.length>=5&&counts.every(c=>/^(×\d|8\+)$/.test(c)),'a figure count for every monster: '+counts);
+  assert.ok(await p.locator('.pk',{hasText:'Zombie'}).locator('.pk-warn:has-text("bring every one you have")').count(),'lots of spawns: bring them all');
+  await p.locator('.dlg').screenshot({path:out+'/4e-pack-counts.png'});await p.click('.dlg [data-close]');
   await p.fill('#sq','');await p.selectOption('#sf-own','own');await p.waitForTimeout(150);
   const ownCount=+(await p.textContent('.count b'));await p.selectOption('#sf-own','any');await p.waitForTimeout(150);
   assert.ok(ownCount>0&&ownCount<=+(await p.textContent('.count b')),'collection filter');

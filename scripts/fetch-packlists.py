@@ -132,7 +132,7 @@ def localized(files):
 
 
 # Bump when the lists' shape or order changes, so the next refresh rebuilds every scenario, not only updated ones.
-FORMAT = 3
+FORMAT = 4
 ROUND_TRIGGERS = {'Mythos', 'EndRound', 'StartRound', 'EndInvestigatorTurn', 'NoMorale'}
 STEPS_PER_ROUND = 2   # roughly how far the story moves on in a round, to place "from round N" events
 
@@ -265,6 +265,13 @@ def packlist(data, tiles, monsters, boxes=()):
             if comp.startswith('Tile') and comp not in seen:
                 seen.add(comp)
                 added.append(comp)
+    # how many times each side is placed (two Tile components showing the same side need two copies of that tile if
+    # they're on the board together), and which sides are used at all (both sides of one tile: the same question)
+    placed = {}
+    for comp in added:
+        side = secs.get(comp, {}).get('side', '')
+        if side:
+            placed[side] = placed.get(side, 0) + 1
     out_tiles, sides_seen = [], set()
     for comp in added:
         side = secs.get(comp, {}).get('side', '')
@@ -280,14 +287,21 @@ def packlist(data, tiles, monsters, boxes=()):
         back = c.get('back')
         if back and tiles.get(back):
             t['b'] = tiles[back][0]['n']
+        if placed.get(side, 0) > 1:
+            t['dup'] = placed[side]
+        if back and back in placed:
+            t['both'] = 1
         if '6player' in comp.lower():
             t['six'] = 1
         out_tiles.append(t)
     out_tiles.sort(key=lambda t: t.get('six', 0))   # stable: 6-player tiles after the rest, each in order of play
     # monsters: every monster= type (all of them when one line offers several), custom ones mapped to their base figure,
     # in the order they come into play
-    order, uses = [], {}
+    # c: how many spawns can bring that figure in (each spawn event places one; a random choice between types counts for
+    # each): the most needed if none is defeated first. Loops that fire one spawn again and again aren't counted twice.
+    order, uses, count = [], {}, {}
     for n in order_secs:
+        hit = set()
         for mon in secs[n].get('monster', '').split():
             real, custom = mon, None
             if mon not in monsters and secs.get(mon, {}).get('base'):
@@ -297,13 +311,16 @@ def packlist(data, tiles, monsters, boxes=()):
             if real not in uses:
                 uses[real] = []
                 order.append(real)
+            if real not in hit:
+                hit.add(real)
+                count[real] = count.get(real, 0) + 1
             if custom:
                 cn = loc.get(custom + '.monstername') or loc.get(custom + '.name') or camel(custom, 'CustomMonster')
                 if cn and cn not in uses[real]:
                     uses[real].append(cn)
     out_mon = []
     for r in order:
-        mo = {'n': monsters[r]['n'], 'x': monsters[r]['x'], 'e': monsters[r]['e']}
+        mo = {'n': monsters[r]['n'], 'x': monsters[r]['x'], 'e': monsters[r]['e'], 'c': count.get(r, 1)}
         if uses[r]:
             mo['as'] = uses[r][:6]
         out_mon.append(mo)
@@ -367,8 +384,9 @@ def main():
             '   and Valkyrie\'s game content (names and boxes); the website version of Dan\'s valkyrie-tools packlist. Do not edit.\n'
             '   Tiles and monsters are in the order they first come into play (6-player tiles last); f is the format version.\n'
             '   need: boxes it uses; tiles: n name, i number (e.g. 9M), e set symbol printed on it, x box it comes in, b the other\n'
-            '   side, six 6-player only, alt other possible tiles; monsters: n name, e set, x box, as custom monsters played with\n'
-            '   that figure; other: extra content packs it needs. */\n')
+            '   side, six 6-player only, alt other possible tiles, dup times that side is placed (when more than once), both when\n'
+            '   its other side is used too; monsters: n name, e set, x box, c spawns that can bring it in, as custom monsters\n'
+            '   played with that figure; other: extra content packs it needs. */\n')
     body = 'globalThis.MOM_PACKLISTS={\n' + ',\n'.join(json.dumps(k, ensure_ascii=False) + ':' + json.dumps(out[k], ensure_ascii=False, separators=(',', ':')) for k in sorted(out)) + '\n};\n'
     new = head + body
     changed = not os.path.exists(OUT) or open(OUT, encoding='utf-8').read() != new
