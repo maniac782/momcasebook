@@ -265,8 +265,7 @@ def packlist(data, tiles, monsters, boxes=()):
             if comp.startswith('Tile') and comp not in seen:
                 seen.add(comp)
                 added.append(comp)
-    # how many times each side is placed (two Tile components showing the same side need two copies of that tile if
-    # they're on the board together), and which sides are used at all (both sides of one tile: the same question)
+    # how many times each side is placed (usually reused after a clear or in another layout, but worth planning for)
     placed = {}
     for comp in added:
         side = secs.get(comp, {}).get('side', '')
@@ -289,8 +288,6 @@ def packlist(data, tiles, monsters, boxes=()):
             t['b'] = tiles[back][0]['n']
         if placed.get(side, 0) > 1:
             t['dup'] = placed[side]
-        if back and back in placed:
-            t['both'] = 1
         if '6player' in comp.lower():
             t['six'] = 1
         out_tiles.append(t)
@@ -384,8 +381,8 @@ def main():
             '   and Valkyrie\'s game content (names and boxes); the website version of Dan\'s valkyrie-tools packlist. Do not edit.\n'
             '   Tiles and monsters are in the order they first come into play (6-player tiles last); f is the format version.\n'
             '   need: boxes it uses; tiles: n name, i number (e.g. 9M), e set symbol printed on it, x box it comes in, b the other\n'
-            '   side, six 6-player only, alt other possible tiles, dup times that side is placed (when more than once), both when\n'
-            '   its other side is used too; monsters: n name, e set, x box, c spawns that can bring it in, as custom monsters\n'
+            '   side, six 6-player only, alt other possible tiles, dup times that side is placed (when more than once);\n'
+            '   monsters: n name, e set, x box, c spawns that can bring it in, as custom monsters\n'
             '   played with that figure; other: extra content packs it needs. */\n')
     body = 'globalThis.MOM_PACKLISTS={\n' + ',\n'.join(json.dumps(k, ensure_ascii=False) + ':' + json.dumps(out[k], ensure_ascii=False, separators=(',', ':')) for k in sorted(out)) + '\n};\n'
     new = head + body

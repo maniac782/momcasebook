@@ -587,9 +587,9 @@ function packDialog(id){
   var where=function(o){var st=SETS[o.e],box=o.x&&st&&['1e','fa','cotw'].indexOf(o.e)>=0?' · '+t('in {box}',{box:esc(boxName(o.x))}):'';return setTag(o.e)+(st?'':' '+t('fan-made tile'))+box;};
   // the tile's art (img/tiles/<set>-<name>.webp); fan-made tiles have none
   var tilePic=function(x){return x.e?'img/tiles/'+x.e+'-'+String(x.n||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.webp':'';};
-  // a tile the scenario needs more of than one copy can give: the same side placed twice, or both of its sides used
-  var twice=function(x){return x.dup?'<span class="pk-warn">'+t('Placed {n} times: bring another copy if they’re on the board together',{n:x.dup})+'</span>':
-    x.both?'<span class="pk-warn">'+t('Both sides are used: bring a second copy if both are on the board together')+'</span>':'';};
+  // a tile the scenario places more than once, to plan for (it's almost always reused, after a clear or in another
+  // layout, so one copy does)
+  var twice=function(x){return x.dup?'<span class="pk-again">'+t('Comes up {n} times in this scenario',{n:x.dup})+'</span>':'';};
   var tile=function(x,i){return item('t'+i,x.n+(x.dup?' ×'+x.dup:''),where(x)+(x.b?' · '+t('other side: {name}',{name:esc(x.b)}):'')+(x.alt&&x.alt.length?' · '+t('or {tiles}',{tiles:x.alt.map(function(a){return idx(a.i)+' '+setTag(a.e);}).join(', ')}):'')+twice(x),idx(x.i)||'—',tilePic(x),1);};
   var numKey=function(x){var m=/^(\d+)([SML])$/.exec(x.i||'');return m?'SML'.indexOf(m[2])*1000+(+m[1]):9999;};
   var tileLists=function(){var normal=[],six=[];
@@ -605,12 +605,12 @@ function packDialog(id){
   var monCount=function(m){return !m.c?'':m.c>=8?'8+':'×'+m.c;};
   var mons=p.monsters.map(function(m,i){return item('m'+i,m.n,where(m)+(m.as?' · '+t('plays {names}',{names:esc(m.as.join(', '))}):'')+
     (m.c>=8?'<span class="pk-warn">'+t('{n} spawns: bring every one you have',{n:m.c})+'</span>':m.c>1?' · '+t('up to {n} needed',{n:m.c}):''),monCount(m),monPic(m.n));});
-  var twiceN=p.tiles.filter(function(x){return x.dup||x.both;}).length;
+  var twiceN=p.tiles.filter(function(x){return x.dup;}).length;
   var o=owned(),miss=p.need.filter(function(b){return o.indexOf(b)<0;});
   var d=openDialog('<div class="dlg-head"><h2>'+t('Packing list: {name}',{name:esc(scName(s.id,s.name))})+'</h2><button class="x" type="button" data-close aria-label="'+t('Close')+'">×</button></div>'+
     '<p class="note">'+t('Needs {boxes}.',{boxes:p.need.map(function(b){return esc(boxName(b));}).join(' + ')+(p.other?' + '+t('fan-made pack {name}',{name:esc(p.other.join(', '))}):'')})+
     (miss.length?' <span class="missing">'+t('Not ticked in your collection: {boxes}.',{boxes:esc(miss.map(boxName).join(', '))})+'</span>':'')+
-    (twiceN?' <span class="pk-warn inline">'+tn('{n} tile may need a second copy (marked below).','{n} tiles may need a second copy (marked below).',twiceN)+'</span>':'')+'</p>'+
+    (twiceN?' '+tn('{n} tile comes up more than once (marked below).','{n} tiles come up more than once (marked below).',twiceN):'')+'</p>'+
     '<div class="row pk-bar"><span class="note pk-count"></span>'+
       (numbered?'<label class="pk-order"><span class="note">'+t('Tile order')+'</span><select class="f" data-pk="order"><option value="play"'+(mode==='play'?' selected':'')+'>'+t('As they come into play')+'</option><option value="num"'+(mode==='num'?' selected':'')+'>'+t('By tile number')+'</option></select></label>':'')+
       '<button class="btn sm ghost" type="button" data-pk="clear">'+t('Clear ticks')+'</button></div>'+
