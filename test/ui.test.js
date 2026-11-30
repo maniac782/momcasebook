@@ -224,6 +224,7 @@ const gviz={status:'ok',table:{cols:rows[0].map(l=>({label:l})),rows:rows.slice(
   assert.strictEqual(await p.locator('.pk:has(.pk-txt > b:text-is("Zombie")) .pk-idx').textContent(),'all 4','zombies: all 4 figures');
   assert.ok(/Bring all 4 \(the scenario can call for 13\)/.test(await p.locator('.pk:has(.pk-txt > b:text-is("Zombie"))').textContent()),'with how many it could call for');
   assert.ok(/up to 3 of the 4 figures/.test(await p.locator('.pk:has(.pk-txt > b:text-is("Deep One"))').textContent()),'fewer spawns than figures: up to 3 of the 4');
+  assert.ok(!/Bring all 1\b/.test(await p.locator('.dlg').textContent()),'never "bring all 1"');
   await p.locator('.dlg').screenshot({path:out+'/4e-pack-counts.png'});await p.click('.dlg [data-close]');
   // both sides of one tile: each side names the other, the top says so, and ticking one ticks both
   await p.fill('#sq','Bleu Cauchemar');await p.waitForTimeout(150);
