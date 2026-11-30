@@ -590,7 +590,12 @@ function packDialog(id){
   // a tile the scenario places more than once, to plan for (it's almost always reused, after a clear or in another
   // layout, so one copy does)
   var twice=function(x){return x.dup?'<span class="pk-again">'+t('Comes up {n} times in this scenario',{n:x.dup})+'</span>':'';};
-  var tile=function(x,i){return item('t'+i,x.n+(x.dup?' ×'+x.dup:''),where(x)+(x.b?' · '+t('other side: {name}',{name:esc(x.b)}):'')+(x.alt&&x.alt.length?' · '+t('or {tiles}',{tiles:x.alt.map(function(a){return idx(a.i)+' '+setTag(a.e);}).join(', ')}):'')+twice(x),idx(x.i)||'—',tilePic(x),1);};
+  // both sides of one physical tile in the same scenario: the same Tiles Index number (or, for a tile without one, each
+  // names the other as its back). Each side names the other, and ticking one ticks both, so nobody hunts for a tile
+  // already packed under its other side.
+  var partners=p.tiles.map(function(x,i){return p.tiles.map(function(y,j){return j!==i&&x.e===y.e&&y.n!==x.n&&(x.i?y.i===x.i:(x.b===y.n&&y.b===x.n))?j:-1;}).filter(function(j){return j>=0;});});
+  var sameTile=function(i){return partners[i].length?'<span class="pk-again">'+t('Same tile as {name}, its other side: pack it once',{name:esc(p.tiles[partners[i][0]].n)})+'</span>':'';};
+  var tile=function(x,i){return item('t'+i,x.n+(x.dup?' ×'+x.dup:''),where(x)+(x.b&&!partners[i].length?' · '+t('other side: {name}',{name:esc(x.b)}):'')+(x.alt&&x.alt.length?' · '+t('or {tiles}',{tiles:x.alt.map(function(a){return idx(a.i)+' '+setTag(a.e);}).join(', ')}):'')+twice(x)+sameTile(i),idx(x.i)||'—',tilePic(x),1);};
   var numKey=function(x){var m=/^(\d+)([SML])$/.exec(x.i||'');return m?'SML'.indexOf(m[2])*1000+(+m[1]):9999;};
   var tileLists=function(){var normal=[],six=[];
     p.tiles.map(function(x,i){return {x:x,i:i};}).sort(function(a,b){return mode==='num'?numKey(a.x)-numKey(b.x)||a.i-b.i:a.i-b.i;})
@@ -605,12 +610,13 @@ function packDialog(id){
   var monCount=function(m){return !m.c?'':m.c>=8?'8+':'×'+m.c;};
   var mons=p.monsters.map(function(m,i){return item('m'+i,m.n,where(m)+(m.as?' · '+t('plays {names}',{names:esc(m.as.join(', '))}):'')+
     (m.c>=8?'<span class="pk-warn">'+t('{n} spawns: bring every one you have',{n:m.c})+'</span>':m.c>1?' · '+t('up to {n} needed',{n:m.c}):''),monCount(m),monPic(m.n));});
-  var twiceN=p.tiles.filter(function(x){return x.dup;}).length;
+  var twiceN=p.tiles.filter(function(x){return x.dup;}).length,bothN=partners.filter(function(l,i){return l.length&&l[0]>i;}).length;
   var o=owned(),miss=p.need.filter(function(b){return o.indexOf(b)<0;});
   var d=openDialog('<div class="dlg-head"><h2>'+t('Packing list: {name}',{name:esc(scName(s.id,s.name))})+'</h2><button class="x" type="button" data-close aria-label="'+t('Close')+'">×</button></div>'+
     '<p class="note">'+t('Needs {boxes}.',{boxes:p.need.map(function(b){return esc(boxName(b));}).join(' + ')+(p.other?' + '+t('fan-made pack {name}',{name:esc(p.other.join(', '))}):'')})+
     (miss.length?' <span class="missing">'+t('Not ticked in your collection: {boxes}.',{boxes:esc(miss.map(boxName).join(', '))})+'</span>':'')+
-    (twiceN?' '+tn('{n} tile comes up more than once (marked below).','{n} tiles come up more than once (marked below).',twiceN):'')+'</p>'+
+    (twiceN?' '+tn('{n} tile comes up more than once (marked below).','{n} tiles come up more than once (marked below).',twiceN):'')+
+    (bothN?' '+tn('{n} tile is used on both sides (marked below).','{n} tiles are used on both sides (marked below).',bothN):'')+'</p>'+
     '<div class="row pk-bar"><span class="note pk-count"></span>'+
       (numbered?'<label class="pk-order"><span class="note">'+t('Tile order')+'</span><select class="f" data-pk="order"><option value="play"'+(mode==='play'?' selected':'')+'>'+t('As they come into play')+'</option><option value="num"'+(mode==='num'?' selected':'')+'>'+t('By tile number')+'</option></select></label>':'')+
       '<button class="btn sm ghost" type="button" data-pk="clear">'+t('Clear ticks')+'</button></div>'+
@@ -627,7 +633,10 @@ function packDialog(id){
     var all=[].slice.call(d.querySelectorAll('[data-zoom]'));zoomView(all.map(function(b){return zooms[+b.dataset.zoom];}),all.indexOf(z),z);});
   d.addEventListener('change',function(e){var c=e.target;
     if(c.dataset.pk==='order'){mode=c.value;try{localStorage.setItem('mom-pack-order',mode);}catch(x){}loadDone();d.querySelector('.pk-tiles').innerHTML=tileLists();count();return;}
-    if(!c.dataset.k)return;c.closest('.pk').classList.toggle('on',c.checked);count();save();});
+    if(!c.dataset.k)return;c.closest('.pk').classList.toggle('on',c.checked);
+    // the other side of the same tile is packed (or unpacked) with it
+    var m=/^t(\d+)$/.exec(c.dataset.k);if(m)partners[+m[1]].forEach(function(j){var o=d.querySelector('.pk input[data-k="t'+j+'"]');if(o){o.checked=c.checked;o.closest('.pk').classList.toggle('on',c.checked);}});
+    count();save();});
   d.querySelector('[data-pk=clear]').addEventListener('click',function(){d.querySelectorAll('.pk input').forEach(function(c){c.checked=false;c.closest('.pk').classList.remove('on');});count();save();});
   count();
 }

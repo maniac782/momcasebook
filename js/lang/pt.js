@@ -199,6 +199,8 @@ I18N.add('pt',[
 [`Scenario details`,`Ver o cenário`],
 [`Back to your plays`,`Voltar às suas partidas`],
 [`Comes up {n} times in this scenario`,`Aparece {n} vezes neste cenário`],
+[`Same tile as {name}, its other side: pack it once`,`É a mesma peça que {name}, do outro lado: guarde uma vez só`],
+[`{n} tiles are used on both sides (marked below).`,{one:`{n} peça é usada dos dois lados (marcada abaixo).`,other:`{n} peças são usadas dos dois lados (marcadas abaixo).`}],
 [`{n} spawns: bring every one you have`,`{n} aparições: leve todas as que tiver`],
 [`up to {n} needed`,`até {n} necessárias`],
 [`{n} tiles come up more than once (marked below).`,{one:`{n} peça aparece mais de uma vez (marcada abaixo).`,other:`{n} peças aparecem mais de uma vez (marcadas abaixo).`}],

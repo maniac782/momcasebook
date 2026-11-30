@@ -199,6 +199,8 @@ I18N.add('ca',[
 [`Scenario details`,`Mostra l’escenari`],
 [`Back to your plays`,`Torna a les teves partides`],
 [`Comes up {n} times in this scenario`,`Surt {n} vegades en aquest escenari`],
+[`Same tile as {name}, its other side: pack it once`,`És la mateixa rajola que {name}, per l’altra cara: desa-la un cop`],
+[`{n} tiles are used on both sides (marked below).`,{one:`{n} rajola s’usa per les dues cares (marcada a sota).`,other:`{n} rajoles s’usen per les dues cares (marcades a sota).`}],
 [`{n} spawns: bring every one you have`,`{n} aparicions: porta totes les que tinguis`],
 [`up to {n} needed`,`fins a {n} necessàries`],
 [`{n} tiles come up more than once (marked below).`,{one:`{n} rajola surt més d’una vegada (marcada a sota).`,other:`{n} rajoles surten més d’una vegada (marcades a sota).`}],

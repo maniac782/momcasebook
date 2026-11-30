@@ -199,6 +199,8 @@ I18N.add('es',[
 [`Scenario details`,`Ver el escenario`],
 [`Back to your plays`,`Volver a tus partidas`],
 [`Comes up {n} times in this scenario`,`Aparece {n} veces en este escenario`],
+[`Same tile as {name}, its other side: pack it once`,`Es la misma loseta que {name}, por la otra cara: guárdala una vez`],
+[`{n} tiles are used on both sides (marked below).`,{one:`{n} loseta se usa por las dos caras (marcada abajo).`,other:`{n} losetas se usan por las dos caras (marcadas abajo).`}],
 [`{n} spawns: bring every one you have`,`{n} apariciones: lleva todas las que tengas`],
 [`up to {n} needed`,`hasta {n} necesarias`],
 [`{n} tiles come up more than once (marked below).`,{one:`{n} loseta aparece más de una vez (marcada abajo).`,other:`{n} losetas aparecen más de una vez (marcadas abajo).`}],

@@ -222,6 +222,17 @@ const gviz={status:'ok',table:{cols:rows[0].map(l=>({label:l})),rows:rows.slice(
   assert.ok(counts.length>=5&&counts.every(c=>/^(×\d|8\+)$/.test(c)),'a figure count for every monster: '+counts);
   assert.ok(await p.locator('.pk',{hasText:'Zombie'}).locator('.pk-warn:has-text("bring every one you have")').count(),'lots of spawns: bring them all');
   await p.locator('.dlg').screenshot({path:out+'/4e-pack-counts.png'});await p.click('.dlg [data-close]');
+  // both sides of one tile: each side names the other, the top says so, and ticking one ticks both
+  await p.fill('#sq','Bleu Cauchemar');await p.waitForTimeout(150);
+  await p.locator('.scs li:has-text("Bleu Cauchemar") [data-a=pack]').first().click();await p.waitForSelector('.pk-list');
+  assert.ok(/Same tile as Warehouse, its other side/.test(await p.locator('.pk:has(.pk-txt > b:text-is("Ballroom"))').textContent()),'the Ballroom names the Warehouse');
+  assert.ok(/Same tile as Ballroom, its other side/.test(await p.locator('.pk:has(.pk-txt > b:text-is("Warehouse"))').textContent()),'and the other way round');
+  assert.ok(/1 tile is used on both sides/.test(await p.locator('.dlg p.note').first().textContent()),'counted at the top');
+  await p.locator('.pk:has(.pk-txt > b:text-is("Ballroom"))').locator('input').check();
+  assert.ok(await p.locator('.pk:has(.pk-txt > b:text-is("Warehouse"))').locator('input').isChecked(),'ticking one side ticks the other');
+  await p.locator('.pk:has(.pk-txt > b:text-is("Ballroom"))').locator('input').uncheck();
+  assert.ok(!(await p.locator('.pk:has(.pk-txt > b:text-is("Warehouse"))').locator('input').isChecked()),'and unticking unticks it');
+  await p.locator('.dlg').screenshot({path:out+'/4f-pack-both-sides.png'});await p.click('.dlg [data-close]');
   await p.fill('#sq','');await p.selectOption('#sf-own','own');await p.waitForTimeout(150);
   const ownCount=+(await p.textContent('.count b'));await p.selectOption('#sf-own','any');await p.waitForTimeout(150);
   assert.ok(ownCount>0&&ownCount<=+(await p.textContent('.count b')),'collection filter');

@@ -200,6 +200,8 @@ I18N.add('pl',[
 [`Scenario details`,`Pokaż scenariusz`],
 [`Back to your plays`,`Wróć do rozgrywek`],
 [`Comes up {n} times in this scenario`,`Pojawia się {n} razy w tym scenariuszu`],
+[`Same tile as {name}, its other side: pack it once`,`Ten sam kafelek co {name}, druga strona: spakuj go raz`],
+[`{n} tiles are used on both sides (marked below).`,{one:`{n} kafelek jest używany z obu stron (oznaczony niżej).`,few:`{n} kafelki są używane z obu stron (oznaczone niżej).`,many:`{n} kafelków jest używanych z obu stron (oznaczone niżej).`,other:`{n} kafelka jest używane z obu stron (oznaczone niżej).`}],
 [`{n} spawns: bring every one you have`,`{n} pojawień: weź wszystkie, które masz`],
 [`up to {n} needed`,`do {n} potrzebnych`],
 [`{n} tiles come up more than once (marked below).`,{one:`{n} kafelek pojawia się więcej niż raz (oznaczony niżej).`,few:`{n} kafelki pojawiają się więcej niż raz (oznaczone niżej).`,many:`{n} kafelków pojawia się więcej niż raz (oznaczone niżej).`,other:`{n} kafelka pojawia się więcej niż raz (oznaczone niżej).`}],
