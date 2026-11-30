@@ -203,7 +203,6 @@ I18N.add('pt',[
 [`Bring all {n} (the scenario can call for {c})`,`Leve as {n} (o cenário pode pedir {c})`],
 [`Bring all {n}`,`Leve as {n}`],
 [`There’s only 1 figure (the scenario can call for {c})`,`Só existe 1 figura (o cenário pode pedir {c})`],
-[`up to {c} of the {n} figures`,`até {c} das {n} figuras`],
 [`Same tile as {name}, its other side: pack it once`,`É a mesma peça que {name}, do outro lado: guarde uma vez só`],
 [`{n} tiles are used on both sides (marked below).`,{one:`{n} peça é usada dos dois lados (marcada abaixo).`,other:`{n} peças são usadas dos dois lados (marcadas abaixo).`}],
 [`{n} spawns: bring every one you have`,`{n} aparições: leve todas as que tiver`],

@@ -203,7 +203,6 @@ I18N.add('fr',[
 [`Bring all {n} (the scenario can call for {c})`,`Prenez les {n} (le scénario peut en demander {c})`],
 [`Bring all {n}`,`Prenez les {n}`],
 [`There’s only 1 figure (the scenario can call for {c})`,`Il n’y a qu’une figurine (le scénario peut en demander {c})`],
-[`up to {c} of the {n} figures`,`jusqu’à {c} des {n} figurines`],
 [`Same tile as {name}, its other side: pack it once`,`Même tuile que {name}, sur l’autre face : à ranger une seule fois`],
 [`{n} tiles are used on both sides (marked below).`,{one:`{n} tuile sert sur ses deux faces (marquée ci-dessous).`,other:`{n} tuiles servent sur leurs deux faces (marquées ci-dessous).`}],
 [`{n} spawns: bring every one you have`,`{n} apparitions : prenez toutes celles que vous avez`],

@@ -204,7 +204,6 @@ I18N.add('pl',[
 [`Bring all {n} (the scenario can call for {c})`,`Weź wszystkie {n} (scenariusz może wymagać {c})`],
 [`Bring all {n}`,`Weź wszystkie {n}`],
 [`There’s only 1 figure (the scenario can call for {c})`,`Jest tylko 1 figurka (scenariusz może wymagać {c})`],
-[`up to {c} of the {n} figures`,`do {c} z {n} figurek`],
 [`Same tile as {name}, its other side: pack it once`,`Ten sam kafelek co {name}, druga strona: spakuj go raz`],
 [`{n} tiles are used on both sides (marked below).`,{one:`{n} kafelek jest używany z obu stron (oznaczony niżej).`,few:`{n} kafelki są używane z obu stron (oznaczone niżej).`,many:`{n} kafelków jest używanych z obu stron (oznaczone niżej).`,other:`{n} kafelka jest używane z obu stron (oznaczone niżej).`}],
 [`{n} spawns: bring every one you have`,`{n} pojawień: weź wszystkie, które masz`],

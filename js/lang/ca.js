@@ -203,7 +203,6 @@ I18N.add('ca',[
 [`Bring all {n} (the scenario can call for {c})`,`Porta les {n} (l’escenari en pot demanar {c})`],
 [`Bring all {n}`,`Porta les {n}`],
 [`There’s only 1 figure (the scenario can call for {c})`,`Només hi ha 1 figura (l’escenari en pot demanar {c})`],
-[`up to {c} of the {n} figures`,`fins a {c} de les {n} figures`],
 [`Same tile as {name}, its other side: pack it once`,`És la mateixa rajola que {name}, per l’altra cara: desa-la un cop`],
 [`{n} tiles are used on both sides (marked below).`,{one:`{n} rajola s’usa per les dues cares (marcada a sota).`,other:`{n} rajoles s’usen per les dues cares (marcades a sota).`}],
 [`{n} spawns: bring every one you have`,`{n} aparicions: porta totes les que tinguis`],

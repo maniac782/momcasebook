@@ -612,7 +612,7 @@ function packDialog(id){
   var monNote=function(m){var f=window.MOM_FIGURES&&MOM_FIGURES[m.n];if(!m.c)return '';
     // a one-of-a-kind monster: nothing to say when one is all it needs, else that there's only the one
     if(f===1)return m.c>1?'<span class="pk-warn">'+t('There’s only 1 figure (the scenario can call for {c})',{c:m.c})+'</span>':'';
-    if(f){if(m.c>f)return '<span class="pk-warn">'+t('Bring all {n} (the scenario can call for {c})',{n:f,c:m.c})+'</span>';if(m.c===f)return '<span class="pk-warn">'+t('Bring all {n}',{n:f})+'</span>';return ' · '+t('up to {c} of the {n} figures',{c:m.c,n:f});}
+    if(f){if(m.c>f)return '<span class="pk-warn">'+t('Bring all {n} (the scenario can call for {c})',{n:f,c:m.c})+'</span>';if(m.c===f)return '<span class="pk-warn">'+t('Bring all {n}',{n:f})+'</span>';return m.c>1?' · '+t('up to {n} needed',{n:m.c}):'';}
     return m.c>=8?'<span class="pk-warn">'+t('{n} spawns: bring every one you have',{n:m.c})+'</span>':m.c>1?' · '+t('up to {n} needed',{n:m.c}):'';};
   var mons=p.monsters.map(function(m,i){return item('m'+i,m.n,where(m)+(m.as?' · '+t('plays {names}',{names:esc(m.as.join(', '))}):'')+monNote(m),monCount(m),monPic(m.n));});
   var twiceN=p.tiles.filter(function(x){return x.dup;}).length,bothN=partners.filter(function(l,i){return l.length&&l[0]>i;}).length;
