@@ -206,7 +206,6 @@ I18N.add('ca',[
 [`Same tile as {name}, its other side: pack it once`,`És la mateixa rajola que {name}, per l’altra cara: desa-la un cop`],
 [`{n} tiles are used on both sides (marked below).`,{one:`{n} rajola s’usa per les dues cares (marcada a sota).`,other:`{n} rajoles s’usen per les dues cares (marcades a sota).`}],
 [`{n} spawns: bring every one you have`,`{n} aparicions: porta totes les que tinguis`],
-[`up to {n} needed`,`fins a {n} necessàries`],
 [`{n} tiles come up more than once (marked below).`,{one:`{n} rajola surt més d’una vegada (marcada a sota).`,other:`{n} rajoles surten més d’una vegada (marcades a sota).`}],
 [`Monster numbers count the scenario’s spawns for each figure, the most you can need if none is defeated first, up to the figures there are with one copy of every box.`,`Els números de monstres compten les aparicions de cada figura a l’escenari, el màxim que pots necessitar si no en derrotes cap abans, fins a les figures que hi ha amb una còpia de cada capsa.`],
 [`Happening now`,`Ara mateix`],

@@ -207,7 +207,6 @@ I18N.add('pl',[
 [`Same tile as {name}, its other side: pack it once`,`Ten sam kafelek co {name}, druga strona: spakuj go raz`],
 [`{n} tiles are used on both sides (marked below).`,{one:`{n} kafelek jest używany z obu stron (oznaczony niżej).`,few:`{n} kafelki są używane z obu stron (oznaczone niżej).`,many:`{n} kafelków jest używanych z obu stron (oznaczone niżej).`,other:`{n} kafelka jest używane z obu stron (oznaczone niżej).`}],
 [`{n} spawns: bring every one you have`,`{n} pojawień: weź wszystkie, które masz`],
-[`up to {n} needed`,`do {n} potrzebnych`],
 [`{n} tiles come up more than once (marked below).`,{one:`{n} kafelek pojawia się więcej niż raz (oznaczony niżej).`,few:`{n} kafelki pojawiają się więcej niż raz (oznaczone niżej).`,many:`{n} kafelków pojawia się więcej niż raz (oznaczone niżej).`,other:`{n} kafelka pojawia się więcej niż raz (oznaczone niżej).`}],
 [`Monster numbers count the scenario’s spawns for each figure, the most you can need if none is defeated first, up to the figures there are with one copy of every box.`,`Liczby potworów to pojawienia każdej figurki w scenariuszu, najwięcej, ile możesz potrzebować, jeśli żadnego wcześniej nie pokonacie, nie więcej niż figurek w jednym egzemplarzu każdego pudełka.`],
 [`Happening now`,`Właśnie trwa`],

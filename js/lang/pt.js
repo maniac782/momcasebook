@@ -206,7 +206,6 @@ I18N.add('pt',[
 [`Same tile as {name}, its other side: pack it once`,`É a mesma peça que {name}, do outro lado: guarde uma vez só`],
 [`{n} tiles are used on both sides (marked below).`,{one:`{n} peça é usada dos dois lados (marcada abaixo).`,other:`{n} peças são usadas dos dois lados (marcadas abaixo).`}],
 [`{n} spawns: bring every one you have`,`{n} aparições: leve todas as que tiver`],
-[`up to {n} needed`,`até {n} necessárias`],
 [`{n} tiles come up more than once (marked below).`,{one:`{n} peça aparece mais de uma vez (marcada abaixo).`,other:`{n} peças aparecem mais de uma vez (marcadas abaixo).`}],
 [`Monster numbers count the scenario’s spawns for each figure, the most you can need if none is defeated first, up to the figures there are with one copy of every box.`,`Os números de monstros contam as aparições de cada figura no cenário, o máximo que você pode precisar se nenhum for derrotado antes, até as figuras que existem com uma cópia de cada caixa.`],
 [`Happening now`,`Acontecendo agora`],
