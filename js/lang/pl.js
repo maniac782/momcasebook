@@ -142,7 +142,7 @@ I18N.add('pl',[
 [`Easiest to win`,`Najłatwiej wygrać`],
 [`Your most recent`,`Twoje ostatnie`],
 [`won {n} of {total} official`,`wygrane oficjalne: {n} z {total}`],
-[`difficulty, length and rating are only known for Valkyrie scenarios, so official ones drop out with those filters`,`trudność, długość i ocena są znane tylko dla scenariuszy z Valkyrie, więc oficjalne znikają przy tych filtrach`],
+[`official scenarios whose difficulty or length isn’t known drop out with those filters, and ratings are only known for Valkyrie ones`,`oficjalne scenariusze o nieznanej trudności lub długości znikają przy tych filtrach, a oceny są znane tylko dla scenariuszy z Valkyrie`],
 [`the language filter applies to Valkyrie scenarios; official ones are in the app’s own languages`,`filtr języka dotyczy scenariuszy z Valkyrie; oficjalne są w językach samej aplikacji`],
 [`Nothing matches. Loosen a filter. (A brand-new Valkyrie scenario appears here after the Monday refresh.)`,`Brak wyników. Poluzuj któryś filtr. (Zupełnie nowy scenariusz z Valkyrie pojawia się tu po poniedziałkowej aktualizacji).`],
 [`by {name}`,`autor: {name}`],

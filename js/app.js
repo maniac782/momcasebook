@@ -306,7 +306,7 @@ function scenariosHtml(){
   var narrowed=/^[1-5]$/.test(sf.diff)||sf.len!=='any'||sf.rate!=='any';
   var anyFilter=narrowed||sf.lang!=='any'||(sf.own||'any')!=='any';
   h+='<p class="note count">'+tn('<b>{n}</b> scenario','<b>{n}</b> scenarios',list.length)+' · '+t('won {n} of {total} official',{n:beat,total:offIds.length})+
-    (narrowed&&sf.src!=='valkyrie'?' · '+t('difficulty, length and rating are only known for Valkyrie scenarios, so official ones drop out with those filters'):'')+
+    (narrowed&&sf.src!=='valkyrie'?' · '+t('official scenarios whose difficulty or length isn’t known drop out with those filters, and ratings are only known for Valkyrie ones'):'')+
     (sf.lang!=='any'&&sf.src!=='valkyrie'?' · '+t('the language filter applies to Valkyrie scenarios; official ones are in the app’s own languages'):'')+
     (anyFilter||sf.src!=='all'||f!=='all'||sq?' · <a href="#" data-a="sfclear">'+t('Clear filters')+'</a>':'')+'</p>';
   if(!list.length)return h+'<p class="note">'+t('Nothing matches. Loosen a filter. (A brand-new Valkyrie scenario appears here after the Monday refresh.)')+'</p>';

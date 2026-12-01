@@ -141,7 +141,7 @@ I18N.add('ca',[
 [`Easiest to win`,`Més fàcils de guanyar`],
 [`Your most recent`,`Els teus més recents`],
 [`won {n} of {total} official`,`{n} de {total} oficials guanyats`],
-[`difficulty, length and rating are only known for Valkyrie scenarios, so official ones drop out with those filters`,`la dificultat, la durada i la valoració només es coneixen per als escenaris de Valkyrie, així que els oficials desapareixen amb aquests filtres`],
+[`official scenarios whose difficulty or length isn’t known drop out with those filters, and ratings are only known for Valkyrie ones`,`els escenaris oficials dels quals no se'n coneix la dificultat o la durada desapareixen amb aquests filtres, i les valoracions només es coneixen per als de Valkyrie`],
 [`the language filter applies to Valkyrie scenarios; official ones are in the app’s own languages`,`el filtre d'idioma s'aplica als escenaris de Valkyrie; els oficials estan en els idiomes de la mateixa aplicació`],
 [`Nothing matches. Loosen a filter. (A brand-new Valkyrie scenario appears here after the Monday refresh.)`,`No hi ha coincidències. Afluixa algun filtre. (Un escenari de Valkyrie acabat de publicar apareix aquí després de l'actualització dels dilluns.)`],
 [`by {name}`,`de {name}`],

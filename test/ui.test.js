@@ -316,7 +316,11 @@ const gviz={status:'ok',table:{cols:rows[0].map(l=>({label:l})),rows:rows.slice(
   await p.screenshot({path:out+'/5d-list.png',fullPage:true});
   // reviews show on official scenarios that have them
   await p.click('[data-a=sfclear]');await p.fill('#sq','escape from innsmouth');await p.waitForFunction(n=>[...document.querySelectorAll('.scs li b')].some(b=>b.textContent===n),'Escape from Innsmouth');
-  await p.locator('.scs li',{hasText:'Escape from Innsmouth'}).locator('.reviews summary').click();assert.ok(await p.locator('.scs li',{hasText:'Escape from Innsmouth'}).locator('.reviews p a').isVisible(),'review link shown');
+  await p.locator('.scs li',{hasText:'Escape from Innsmouth'}).locator('.reviews summary').click();
+  // official scenarios show the app's difficulty and time where a source gives them
+  { const r=p.locator('.scs li',{hasText:'Escape from Innsmouth'});assert.strictEqual(await r.locator('.diffm').getAttribute('aria-label'),'Difficulty 4 of 5','official difficulty');
+    assert.ok(/90 min.2\.5 h/.test(await r.textContent()),'official length'); }
+  assert.ok(await p.locator('.scs li',{hasText:'Escape from Innsmouth'}).locator('.reviews p a').isVisible(),'review link shown');
   await p.screenshot({path:out+'/5f-review.png'});
   await p.fill('#sq','');
   // log a play from the list

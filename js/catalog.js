@@ -41,6 +41,20 @@ function key(s){return slug(s).replace(/^the-/,'').replace(/-/g,'');}
 var OFFICIAL=[];
 PRODUCTS.forEach(function(p){p.scenarios.forEach(function(n){OFFICIAL.push({id:'o-'+slug(n),name:n,type:'official',product:p.id});});});
 
+// The difficulty (out of 5, as the app shows it) and the time range in minutes the app gives each official scenario,
+// where a source could be found: Fantasy Flight's own previews (FFG) or a player's copy of the app's scenario list
+// (pastebin.com/iZ6VVxct, which agrees with FFG wherever both give a figure). 0 = not known. The rest are still to find.
+// Difficulty is stored on the same 0–1 scale as Valkyrie's (stars ÷ 5).
+var OFFICIAL_RATINGS={
+  'Cycle of Eternity':[2,60,90],'Escape from Innsmouth':[4,90,150],'Shattered Bonds':[5,120,180],'Rising Tide':[3,240,360],
+  'Dearly Departed':[5,120,150],'Cult of Sentinel Hill':[3,120,150],'What Lies Within':[4,120,150],          // FFG: 4, about 2 h
+  'Gates of Silverwood Manor':[4,120,180],                                                                    // FFG: 4, 2–3 h
+  'Vengeful Impulses':[2,90,120],
+  'Dark Reflections':[3,0,0],'Astral Alchemy':[4,90,120],'Lost Temple of Yig':[5,90,120],'Turn of a Page':[5,120,180],  // FFG
+  'The Twilight Diadem':[0,180,240]                                                                           // FFG: 3–4 h
+};
+OFFICIAL.forEach(function(s){var r=OFFICIAL_RATINGS[s.name];if(!r)return;if(r[0])s.difficulty=r[0]/5;if(r[2])s.minutes=[r[1],r[2]];});
+
 // Compare names ignoring case, quotes and punctuation ("Ashcan Pete" = '"Ashcan" Pete').
 function invKey(s){return String(s||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();}
 function isInvestigator(s){return INVESTIGATORS.indexOf(s)>=0;}

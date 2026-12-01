@@ -141,7 +141,7 @@ I18N.add('pt',[
 [`Easiest to win`,`Mais fáceis de vencer`],
 [`Your most recent`,`Seus mais recentes`],
 [`won {n} of {total} official`,`{n} de {total} oficiais vencidos`],
-[`difficulty, length and rating are only known for Valkyrie scenarios, so official ones drop out with those filters`,`dificuldade, duração e avaliação só são conhecidas para os cenários do Valkyrie, então os oficiais somem com esses filtros`],
+[`official scenarios whose difficulty or length isn’t known drop out with those filters, and ratings are only known for Valkyrie ones`,`os cenários oficiais cuja dificuldade ou duração não é conhecida somem com esses filtros, e as avaliações só são conhecidas para os do Valkyrie`],
 [`the language filter applies to Valkyrie scenarios; official ones are in the app’s own languages`,`o filtro de idioma vale para os cenários do Valkyrie; os oficiais estão nos idiomas do próprio aplicativo`],
 [`Nothing matches. Loosen a filter. (A brand-new Valkyrie scenario appears here after the Monday refresh.)`,`Nenhum resultado. Afrouxe algum filtro. (Um cenário do Valkyrie recém-lançado aparece aqui após a atualização de segunda-feira.)`],
 [`by {name}`,`de {name}`],
