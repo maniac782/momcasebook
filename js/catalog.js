@@ -44,10 +44,10 @@ PRODUCTS.forEach(function(p){p.scenarios.forEach(function(n){OFFICIAL.push({id:'
 // The difficulty (out of 5, as the app shows it) and the time range in minutes the app gives each official scenario:
 // a player's list of the app's ratings, checked against Fantasy Flight's own previews (What Lies Within, Silverwood
 // Manor, Dark Reflections, Astral Alchemy, Twilight Diadem, Lost Temple of Yig, Turn of a Page) and
-// pastebin.com/iZ6VVxct, which all agree. Mirror of a Man (2026) isn't rated yet. Difficulty is stored on the same
+// pastebin.com/iZ6VVxct, which all agree. Difficulty is stored on the same
 // 0–1 scale as Valkyrie's (stars ÷ 5). name: [stars, fewest minutes, most minutes]
 var OFFICIAL_RATINGS={
-  'Cycle of Eternity':[2,60,90],'Vengeful Impulses':[2,90,120],
+  'Cycle of Eternity':[2,60,90],'Mirror of a Man':[2,60,90],'Vengeful Impulses':[2,90,120],
   'Altered Fates':[3,90,120],'The Jungle Awakens':[3,90,120],'Murder on the Stargazer Majestic':[3,90,150],
   'Behind Closed Doors':[3,120,150],'Cult of Sentinel Hill':[3,120,150],'Dark Reflections':[3,180,240],
   'Gangs of Arkham':[3,180,240],'Rising Tide':[3,240,360],
