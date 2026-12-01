@@ -300,16 +300,19 @@ const gviz={status:'ok',table:{cols:rows[0].map(l=>({label:l})),rows:rows.slice(
   await p.locator('.scs li',{hasText:'Exotic Material'}).locator('[data-a=again]').click();await p.waitForSelector('.dlg h2:text("Play again")');
   assert.strictEqual(await p.inputValue('select[name=sc]'),'v-exotic-material');assert.strictEqual(await p.inputValue('input[name=att]'),'2','next attempt after a fail');
   await p.keyboard.press('Escape');
-  // the list: filter Valkyrie, easy-or-medium is two filters here (medium), under 2 hours, rated 8+, sorted by rating
-  await p.fill('#sq','');await p.selectOption('#sf-src','valkyrie');await p.selectOption('#sf-diff','medium');await p.selectOption('#sf-len','short');
+  // the list: filter Valkyrie, ★★★ difficulty (2½ or 3 stars), under 2 hours, rated 8+, sorted by rating
+  await p.fill('#sq','');await p.selectOption('#sf-src','valkyrie');await p.selectOption('#sf-diff','3');await p.selectOption('#sf-len','short');
   await p.selectOption('#sf-rate','8');await p.selectOption('#sf-sort','rating');
   const rows=await p.$$eval('.scs li',ls=>ls.map(l=>l.querySelector('b').textContent));
   assert.ok(rows.length>0,'some scenarios match');
   const check=await p.evaluate(names=>{const typ=s=>s.avg&&s.plays>=10?s.avg:(s.minutes[0]?(s.minutes[0]+s.minutes[1])/2:s.minutes[1]);
     const ss=names.map(n=>MOM.VALKYRIE.find(x=>x.name===n));
-    return {all:ss.every(s=>s&&s.difficulty>=0.35&&s.difficulty<0.6&&typ(s)<120&&s.rating>=8&&s.plays>=10),
+    return {all:ss.every(s=>s&&[2.5,3].includes(Math.max(0.5,Math.min(5,Math.round(s.difficulty*10)/2)))&&typ(s)<120&&s.rating>=8&&s.plays>=10),
       sorted:ss.every((s,i)=>i===0||ss[i-1].rating>=s.rating)};},rows);
   assert.ok(check.all,'every row matches the filters: '+rows.join(', '));assert.ok(check.sorted,'sorted by rating');
+  // difficulty is drawn as Valkyrie's five stars, no words: 3 stars here, with the number for screen readers
+  const dm=p.locator('.scs li .diffm').first();assert.ok(/^Difficulty (2\.5|3) of 5$/.test(await dm.getAttribute('aria-label')),'stars labelled for screen readers');
+  assert.strictEqual(await dm.locator('i').count(),5,'five stars');assert.strictEqual((await dm.textContent()).trim(),'','no words');
   await p.screenshot({path:out+'/5d-list.png',fullPage:true});
   // reviews show on official scenarios that have them
   await p.click('[data-a=sfclear]');await p.fill('#sq','escape from innsmouth');await p.waitForFunction(n=>[...document.querySelectorAll('.scs li b')].some(b=>b.textContent===n),'Escape from Innsmouth');

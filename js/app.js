@@ -267,13 +267,15 @@ function scenariosHtml(){
   MOM.OFFICIAL.forEach(function(s){if(own.indexOf(s.product)>=0||st[s.id])add(s,'official');});
   MOM.VALKYRIE.forEach(function(s){if((showValk()&&!s.retired)||st[s.id])add(s,'valkyrie');});
   sharedOk().forEach(function(s){add(s,s.type);});
-  var D={easy:[0,0.35],medium:[0.35,0.6],hard:[0.6,0.8],vhard:[0.8,2]},L={short:[0,120],mid:[120,180],long:[180,240],xlong:[240,1e9]};
+  var L={short:[0,120],mid:[120,180],long:[180,240],xlong:[240,1e9]};
   var list=all.filter(function(s){
     var x=st[s.id];
     if(sq&&((s.name||'')+' '+scName(s.id,'')+' '+(s.author||'')+' '+(s.desc||'')+' '+((officialInfo(s)||{}).text||'')+' '+(premiseText(s)||'')).toLowerCase().indexOf(sq)<0)return false;
     if(sf.src!=='all'&&s.from!==sf.src)return false;
     if(f==='new'&&x||f==='unbeaten'&&x&&x.pass||f==='failed'&&!(x&&!x.pass)||f==='beaten'&&!(x&&x.pass))return false;
-    if(sf.diff!=='any'){var d=D[sf.diff];if(!s.difficulty||s.difficulty<d[0]||s.difficulty>=d[1])return false;}
+    // ★★★ takes in 2½ and 3 stars (each half star belongs to the count above it); a filter saved by an older version
+    // (easy, hard…) is ignored
+    if(/^[1-5]$/.test(sf.diff)){if(!s.difficulty||Math.round(diffStars(s.difficulty))!==+sf.diff)return false;}
     if(sf.len!=='any'){var l=L[sf.len],m=typicalMins(s);if(!m||m<l[0]||m>=l[1])return false;}
     if(sf.rate!=='any'&&!(s.rating&&s.plays>=10&&s.rating>=+sf.rate))return false;
     if(sf.lang!=='any'&&s.from==='valkyrie'&&langsOf(s).indexOf(sf.lang)<0)return false;
@@ -294,14 +296,14 @@ function scenariosHtml(){
   h+='<div class="filters"><label class="field grow"><span class="lbl">'+t('Search')+'</span><input class="f" id="sq" type="search" value="'+esc(ui.sq||'')+'" placeholder="'+t('Name, author or words in the description')+'" autocomplete="off"></label>'+
     sel('sf-src',t('From'),sf.src,[['all',t('Everything')],['official',t('Official')],['valkyrie',t('Valkyrie')]])+
     sel('sf-status',t('Your progress'),f,[['all',t('Any')],['new',t('Not played')],['failed',t('Lost')],['unbeaten',t('Not played or lost')],['beaten',t('Won')]])+
-    sel('sf-diff',t('Difficulty'),sf.diff,[['any',t('Any')],['easy',t('Easy')],['medium',t('Medium')],['hard',t('Hard')],['vhard',t('Very hard')]])+
+    sel('sf-diff',t('Difficulty'),sf.diff,[['any',t('Any')],['1','★'],['2','★★'],['3','★★★'],['4','★★★★'],['5','★★★★★']])+
     sel('sf-len',t('Length'),sf.len,[['any',t('Any')],['short',t('Under 2 hours')],['mid',t('2 to 3 hours')],['long',t('3 to 4 hours')],['xlong',t('Over 4 hours')]])+
     sel('sf-rate',t('Rating'),sf.rate,[['any',t('Any')],['7',t('{n} or more',{n:fmtNum(7)})],['8',t('{n} or more',{n:fmtNum(8)})],['8.5',t('{n} or more',{n:fmtNum(8.5)})]])+
     sel('sf-lang',t('Language'),sf.lang,[['any',t('Any')]].concat(langChoices()))+
     sel('sf-own',t('Your collection'),sf.own||'any',[['any',t('Anything')],['own',t('Playable with what I own')]])+
     sel('sf-sort',t('Sort by'),sf.sort,[['box',t('Expansion')],['name',t('Name (A–Z)')],['rating',t('Highest rated')],['plays',t('Most played')],['short',t('Shortest')],['long',t('Longest')],['easy',t('Easiest')],['hard',t('Hardest')],['win',t('Easiest to win')],['lang',t('Language')],['mine',t('Your most recent')]])+
     '</div>';
-  var narrowed=sf.diff!=='any'||sf.len!=='any'||sf.rate!=='any';
+  var narrowed=/^[1-5]$/.test(sf.diff)||sf.len!=='any'||sf.rate!=='any';
   var anyFilter=narrowed||sf.lang!=='any'||(sf.own||'any')!=='any';
   h+='<p class="note count">'+tn('<b>{n}</b> scenario','<b>{n}</b> scenarios',list.length)+' · '+t('won {n} of {total} official',{n:beat,total:offIds.length})+
     (narrowed&&sf.src!=='valkyrie'?' · '+t('difficulty, length and rating are only known for Valkyrie scenarios, so official ones drop out with those filters'):'')+
@@ -312,13 +314,13 @@ function scenariosHtml(){
     var star=starredMap()[s.id],plan=star&&star.plan;
     var x=st[s.id],chip=!x?'<span class="chip muted">'+t('Not played')+'</span>':x.pass?'<span class="chip ok">'+t('Won')+'</span>':'<span class="chip bad">'+t('Lost')+'</span>';
     var src=s.from==='official'?esc(MOM.productName(s.product)||t('Official')):'';  // the box already says Valkyrie
-    var facts=[src,s.author?t('by {name}',{name:esc(s.author)}):'',s.difficulty?diffName(s.difficulty):'',
+    var facts=[src,s.author?t('by {name}',{name:esc(s.author)}):'',
       s.avg&&s.plays>=10?t('usually {time}',{time:esc(lenText([s.avg,s.avg]))}):s.minutes?esc(lenText(s.minutes)):'',langText(s)].filter(Boolean).join(' · ');
     var comm=s.plays>=10&&s.rating?'<span class="rating" title="'+t('Valkyrie players’ average score, 1 to 10')+'">★ '+fmtNum(s.rating,{minimumFractionDigits:1,maximumFractionDigits:1})+'</span> '+
       (s.win!=null?t('{n}% win rate',{n:Math.round(s.win*100)}):'')+' · '+tn('{n} play on Valkyrie','{n} plays on Valkyrie',s.plays,{n:fmtNum(s.plays)}):'';
     var yours=x?(x.last?tn('You: {n} play, {won} won, last {date}','You: {n} plays, {won} won, last {date}',x.n,{won:x.pass,date:esc(fmtDate(x.last))}):tn('You: {n} play, {won} won','You: {n} plays, {won} won',x.n,{won:x.pass})):'';
     var rv=reviewsOf(s);
-    return '<li class="sc" data-sc="'+esc(s.id)+'">'+starBtn(s.id,!!star)+'<div class="grow"><span class="row tight"><b>'+(x?'<a href="#" data-a="scplays" data-id="'+esc(s.id)+'">'+esc(scName(s.id,s.name))+'</a>':esc(scName(s.id,s.name)))+'</b>'+chip+'</span>'+(scName(s.id,s.name)!==s.name?'<span class="note orig" lang="en">'+esc(s.name)+'</span>':'')+
+    return '<li class="sc" data-sc="'+esc(s.id)+'">'+starBtn(s.id,!!star)+'<div class="grow"><span class="row tight"><b>'+(x?'<a href="#" data-a="scplays" data-id="'+esc(s.id)+'">'+esc(scName(s.id,s.name))+'</a>':esc(scName(s.id,s.name)))+'</b>'+chip+(s.difficulty?diffHtml(s.difficulty):'')+'</span>'+(scName(s.id,s.name)!==s.name?'<span class="note orig" lang="en">'+esc(s.name)+'</span>':'')+
       '<span class="note">'+facts+'</span>'+needsHtml(s)+(plan?'<span class="plan">'+ICON_CAL+'<span>'+esc(planText(plan))+'</span></span>':'')+(comm?'<span class="note community">'+comm+'</span>':'')+(yours?'<span class="note">'+yours+'</span>':'')+
       (s.link&&/^https:\/\//.test(s.link)?'<span class="note"><a href="'+esc(s.link)+'" target="_blank" rel="noopener">'+t('Details')+'</a></span>':'')+
       (officialInfo(s)?'<details class="desc"><summary>'+t('Premise')+'</summary><p>'+esc(premiseText(s))+'</p><p class="note">'+t('Written for this site from {source}; no spoilers.',{source:'<a href="'+esc(officialInfo(s).url)+'" target="_blank" rel="noopener">'+esc(officialInfo(s).source)+'</a>'})+'</p></details>':'')+
@@ -686,7 +688,12 @@ var langNames=null;try{langNames=new Intl.DisplayNames([I18N.locale||'en'],{type
 function langName(l){if(I18N.lang==='en')return l;var c=LANG_CODES[l];try{if(c&&langNames)return langNames.of(c);}catch(e){}return l;}
 function cap(s){s=String(s);return s.charAt(0).toLocaleUpperCase(I18N.locale)+s.slice(1);}
 // Valkyrie's difficulty slider runs from 0 to 1.
-function diffName(d){return d<0.35?t('Easy'):d<0.6?t('Medium'):d<0.8?t('Hard'):t('Very hard');}
+// Valkyrie's difficulty, 0 to 1, shown as Valkyrie shows it: five stars, to the nearest half
+function diffStars(d){return Math.max(0.5,Math.min(5,Math.round(d*10)/2));}
+function diffHtml(d){var n=diffStars(d),st='';
+  for(var i=1;i<=5;i++)st+='<i><u style="width:'+(n>=i?100:n>=i-0.5?50:0)+'%"></u></i>';
+  var lbl=t('Difficulty {n} of 5',{n:fmtNum(n)});
+  return '<span class="diffm" role="img" aria-label="'+esc(lbl)+'" title="'+esc(lbl)+'">'+st+'</span>';}
 // "90 min", "2.5 h", "60–90 min", "2–3 h", "90 min–2 h"
 function lenText(m){
   var mins=function(x){return x<120;},num=function(x){return mins(x)?fmtNum(x):fmtNum(Math.round(x/30)/2);};
