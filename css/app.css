@@ -643,3 +643,12 @@ button.ipill:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .diffm{display:inline-flex;align-items:center;gap:1px;vertical-align:middle}
 .diffm i{position:relative;display:block;width:19px;height:19px;background:color-mix(in srgb,var(--muted) 35%,transparent);overflow:hidden;-webkit-mask:url(../img/elder-sign.svg) center/contain no-repeat;mask:url(../img/elder-sign.svg) center/contain no-repeat}
 .diffm i u{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}
+
+/* a play, read-only (viewPlay) */
+.pv h2 .pl-sc{color:inherit}
+.pv-res{align-items:center;gap:10px}
+.pv-res .pl-meta{margin-left:auto}
+.pv-rules{margin:0;font-size:15px}
+.pv .lbl{display:block;margin-bottom:4px}
+.pv-rules .lbl{display:inline;margin:0 6px 0 0}
+.pv-notes p{margin:0;white-space:pre-line;font-size:16px;line-height:1.5;overflow-wrap:anywhere}

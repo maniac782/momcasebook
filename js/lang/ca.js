@@ -158,6 +158,7 @@ I18N.add('ca',[
 [`Edit plan`,`Edita el pla`],
 [`Schedule`,`Programa`],
 [`Same players, investigators, rules and place as last time`,`Els mateixos jugadors, investigadors, regles i lloc que l'última vegada`],
+[`Play: {name}`,`Partida: {name}`],
 [`Play again`,`Torna a jugar`],
 [`Log a play`,`Registra una partida`],
 [`Other`,`Altres`],

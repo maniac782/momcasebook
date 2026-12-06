@@ -158,6 +158,7 @@ I18N.add('fr',[
 [`Edit plan`,`Modifier le plan`],
 [`Schedule`,`Planifier`],
 [`Same players, investigators, rules and place as last time`,`Mêmes joueurs, investigateurs, règles et lieu que la dernière fois`],
+[`Play: {name}`,`Partie : {name}`],
 [`Play again`,`Rejouer`],
 [`Log a play`,`Noter une partie`],
 [`Other`,`Autres`],

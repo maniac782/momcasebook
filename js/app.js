@@ -435,10 +435,10 @@ document.addEventListener('click',function(ev){
 function hoursSelect(h){h=Number(h);var o='<option value="">'+t('Not set')+'</option>';for(var i=1;i<=8;i++)o+='<option value="'+i+'"'+(i===h?' selected':'')+'>'+tn('{n} hour','{n} hours',i)+'</option>';
   return '<label class="field"><span class="lbl">'+t('Length (optional)')+'</span><select class="f" name="phours">'+o+'</select></label>';}
 // who's down to play, as a strip of their investigators' portraits (or initials) with names
-function castHtml(pl){
+function castHtml(pl,played){
   var cast=planParty(pl).filter(function(x){return x.player||x.investigator;});if(!cast.length)return '';
   return '<ul class="nu-cast">'+cast.map(function(x){var inv=x.investigator&&MOM.isInvestigator(x.investigator)?x.investigator:'';
-    return '<li>'+(inv?'<img src="'+invImg(inv,'face')+'" alt="" width="160" height="160">':avatarHtml(x.player||'?','',''))+'<span><b>'+esc(x.player||t('No player yet'))+'</b>'+(inv?'<small>'+esc(inv)+'</small>':'')+'</span></li>';}).join('')+'</ul>';
+    return '<li>'+(inv?'<img src="'+invImg(inv,'face')+'" alt="" width="160" height="160">':avatarHtml(x.player||'?','',''))+(played&&!x.player?'<span><b>'+esc(x.investigator)+'</b></span>':'<span><b>'+esc(x.player||t('No player yet'))+'</b>'+(inv?'<small>'+esc(inv)+'</small>':'')+'</span>')+'</li>';}).join('')+'</ul>';
 }
 // The next scheduled game today or later, for the Plays tab.
 function nextPlan(){var td=today(),m=starredMap(),best=null;
@@ -1186,6 +1186,22 @@ function playAgain(scId){
     party:(prev.party||[]).map(function(x){return {player:x.player||'',investigator:x.investigator||''};}),
     rules:prev.rules||'',location:prev.location||'',attempts:prev.result==='pass'?1:Math.min(99,(prev.attempts||1)+1)});
 }
+// A logged play, to read without editing: everything that was saved, the notes in full, with Edit and Play again.
+function viewPlay(p){
+  var sc=scenById(p.scenarioId),name=esc(scName(p.scenarioId,p.scenarioName)),
+    meta=[p.date?esc(fmtDate(p.date)):'',p.location?esc(placeName(p.location)):''].filter(Boolean).join(' · ');
+  var d=openDialog('<div class="stack pv">'+
+    '<div class="dlg-head"><h2>'+(sc?'<a href="#" class="pl-sc" data-v="sc">'+name+'</a>':name)+'</h2><button class="x" type="button" data-close aria-label="'+t('Close')+'">×</button></div>'+
+    '<div class="row tight pv-res">'+resChip(p.result)+(p.attempts>1?'<span class="pl-tries">'+tn('{n} try','{n} tries',p.attempts)+'</span>':'')+(meta?'<span class="pl-meta">'+meta+'</span>':'')+'</div>'+
+    (p.party&&p.party.length?castHtml({party:p.party},true):'<p class="note">'+t('Players not recorded')+'</p>')+
+    '<p class="pv-rules"><span class="lbl">'+t('Rules')+'</span> '+esc(rulesName(p.rules||NORMAL))+'</p>'+
+    (p.notes?'<div class="pv-notes"><span class="lbl">'+t('Notes')+'</span><p>'+esc(p.notes)+'</p></div>':'')+
+    '<div class="row end">'+(sc?'<button class="btn" type="button" data-v="again">'+t('Play again')+'</button>':'')+'<button class="btn pri" type="button" data-v="edit">'+t('Edit')+'</button></div></div>',
+    t('Play: {name}',{name:scName(p.scenarioId,p.scenarioName)}));
+  d.addEventListener('click',function(e){var b=e.target.closest('[data-v]');if(!b)return;e.preventDefault();var k=b.getAttribute('data-v');d.close();
+    if(k==='edit')openPlay(p);else if(k==='again')playAgain(p.scenarioId);else if(k==='sc')goScenario(p.scenarioId);});
+  return d;
+}
 function openPlay(p,preset){
   var d=openDialog(playForm(p,preset),p&&p.id?t('Edit play'):t('Log a play')),f=d.querySelector('form'),err=f.querySelector('.err');
   wireSeats(f);
@@ -1276,7 +1292,7 @@ app.addEventListener('click',function(e){
   else if(k==='calmenu')calMenu(a);
   else if(k==='logplan')logFromPlan(a.dataset.sc);
   else if(k==='cheat')cheatSheet(a.dataset.sc);
-  else if(k==='edit'){var p=plays.filter(function(x){return x.id===a.dataset.id;})[0];if(p)openPlay(p);}
+  else if(k==='edit'){var p=plays.filter(function(x){return x.id===a.dataset.id;})[0];if(p)viewPlay(p);}
   else if(k==='clearf'){ui.q=ui.result=ui.player=ui.scen='';render();}
   else if(k==='gosc'){e.stopPropagation();goScenario(a.dataset.id);}
   else if(k==='scplays'){ui.q=ui.result=ui.player='';ui.scen=a.dataset.id;ui.tab='plays';render();window.scrollTo(0,0);}

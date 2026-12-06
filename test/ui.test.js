@@ -122,7 +122,12 @@ const gviz={status:'ok',table:{cols:rows[0].map(l=>({label:l})),rows:rows.slice(
   await p.screenshot({path:out+'/3d-play-boxes.png',fullPage:true});
   await p.click('details[data-box=p-official] > summary');
   // edit an imported play to add players
-  await p.locator('.play',{hasText:'10:50 to Arkham'}).click();
+  // tapping a play shows it to read, notes in full, without opening the form; Edit opens the form
+  await p.locator('.play',{hasText:'10:50 to Arkham'}).click();await p.waitForSelector('.pv');
+  assert.strictEqual(await p.locator('form[data-form=play]').count(),0,'reading a play does not open the form');
+  assert.ok(/10:50 to Arkham/.test(await p.locator('.pv h2').textContent()),'the play is shown');
+  await p.screenshot({path:out+'/3i-play-view.png'});
+  await p.click('.pv [data-v=edit]');await p.waitForSelector('form[data-form=play]');
   await p.locator('.seat').nth(0).locator('[name=pp]').fill('Gerri');if(await p.locator('.dd-wrap.combo').count())await p.keyboard.press('Escape');
   await p.click('form[data-form=play] button[type=submit]');await p.waitForTimeout(200);
   // filters
@@ -351,7 +356,7 @@ const gviz={status:'ok',table:{cols:rows[0].map(l=>({label:l})),rows:rows.slice(
   await p.click('[data-t=plays]');await p.locator('.play .pl-sc').first().click();await p.waitForSelector('li.sc.hl');
   await p.goBack();await p.waitForSelector('.play');
   assert.strictEqual(await p.evaluate(()=>document.querySelector('.tab[aria-selected="true"]').dataset.t),'plays','the back button returns to the plays too');
-  await p.locator('.play .pl-party').first().click();await p.waitForSelector('form[data-form=play]');
+  await p.locator('.play .pl-party').first().click();await p.waitForSelector('.pv');
   assert.ok(true,'the rest of the card still opens the play');await p.keyboard.press('Escape');
   await p.click('[data-t=stats]');assert.ok(await p.locator('h2:text-is("Where you played")').count(),'location stats');
   // the same place spelled two ways is one place: suggested once, shown and saved in its usual spelling, fixable in Settings
