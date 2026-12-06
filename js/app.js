@@ -27,7 +27,8 @@ function rulesName(r){return r===NORMAL?t(NORMAL):r;}
 function sortPlays(a,b){return (b.date||'').localeCompare(a.date||'')||(b.date?0:(a.seq||0)-(b.seq||0))||(b.created||0)-(a.created||0);}
 function partyText(p){
   var seats=(p.party||[]);if(!seats.length)return '';
-  return seats.map(function(s){return s.player&&s.investigator?esc(s.player)+' <span class="as">'+t('as')+'</span> '+esc(s.investigator):esc(s.player||s.investigator||t('Unknown'));}).join(', ');
+  return seats.map(function(s){return (s.player&&s.investigator?esc(s.player)+' <span class="as">'+t('as')+'</span> '+esc(s.investigator):esc(s.player||s.investigator||t('Unknown')))+
+    (s.insane?' <span class="insmark">'+t('insane')+'</span>':'');}).join(', ');
 }
 // Every scenario this person can pick: official, shared by the admin, and their own. Later entries with the same name are skipped.
 function showValk(){return !(profile&&profile.hideValkyrie);}
@@ -182,7 +183,7 @@ function filtered(){
     if(ui.result&&p.result!==ui.result)return false;
     if(ui.scen&&p.scenarioId!==ui.scen)return false;
     if(ui.player&&!(p.party||[]).some(function(s){return s.player===ui.player||s.investigator===ui.player;}))return false;
-    if(q){var hay=[p.scenarioName,scName(p.scenarioId,p.scenarioName),p.notes,p.rules,p.location].concat((p.party||[]).map(function(s){return s.player+' '+s.investigator;})).join(' ').toLowerCase();if(hay.indexOf(q)<0)return false;}
+    if(q){var hay=[p.scenarioName,scName(p.scenarioId,p.scenarioName),p.notes,p.rules,p.location].concat((p.party||[]).map(function(s){return s.player+' '+s.investigator+' '+(s.insanity||'');})).join(' ').toLowerCase();if(hay.indexOf(q)<0)return false;}
     return true;
   });
 }
@@ -1037,19 +1038,27 @@ window.addEventListener('acct-account',openAccount);
 // ---------- who's playing: the seats in Log a play and in a scheduled game ----------
 // everyone you might pick: saved players, names from past plays, and you
 function knownPlayers(){var ppl=people.map(function(x){return x.name;}).sort();names('player').forEach(function(n){if(!personByName(n)&&ppl.indexOf(n)<0)ppl.push(n);});if(myName()&&!ppl.some(function(n){return lc(n)===lc(myName());}))ppl.unshift(myName());return ppl;}
-function seatHtml(s,ppl){return '<div class="seat">'+comboHtml({name:'pp',dl:'dl-pl',values:ppl,value:s.player,max:40,ph:t('Player'),label:t('Player'),choose:t('Choose a player'),other:t('Someone new…'),typeph:t('Type a name'),tag:t('new player'),noList:true})+
+// On a play (ins), each seat also has "Went insane": the insanity it was given (free text, with ones used before
+// suggested) and whether it won or lost them the game.
+function insHtml(s){var r=s.insaneResult||'';
+  return '<div class="ins"><label class="ins-tog"><input type="checkbox" name="pins" class="ins-on"'+(s.insane?' checked':'')+'> '+t('Went insane')+'</label>'+
+    '<div class="ins-more"><input class="f" name="pinsn" maxlength="60" list="dl-ins" value="'+esc(s.insanity||'')+'" placeholder="'+t('Their insanity (optional)')+'" aria-label="'+t('Their insanity (optional)')+'">'+
+    '<select class="f" name="pinsr" aria-label="'+t('How it ended for them')+'">'+[['',t('Didn’t decide it')],['pass',t('Won because of it')],['fail',t('Lost because of it')]].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===r?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></div></div>';}
+function insanitiesUsed(){var seen={},out=[];plays.forEach(function(p){(p.party||[]).forEach(function(x){var n=(x.insanity||'').trim(),k=n.toLowerCase();if(n&&!seen[k]){seen[k]=1;out.push(n);}});});return out.sort();}
+function seatHtml(s,ppl,ins){return '<div class="seat">'+comboHtml({name:'pp',dl:'dl-pl',values:ppl,value:s.player,max:40,ph:t('Player'),label:t('Player'),choose:t('Choose a player'),other:t('Someone new…'),typeph:t('Type a name'),tag:t('new player'),noList:true})+
     invSelect(s.investigator||'')+
-    '<button class="x" type="button" data-f="rmseat" aria-label="'+t('Remove this seat')+'">×</button></div>';}
+    '<button class="x" type="button" data-f="rmseat" aria-label="'+t('Remove this seat')+'">×</button>'+(ins?insHtml(s):'')+'</div>';}
 // a fieldset of seats (player and investigator), with "Fill in from a group…" when there are groups; wireSeats() makes it work
-function seatsHtml(party,legend){
+function seatsHtml(party,legend,ins){
   var ppl=knownPlayers();party=party&&party.length?party:[{player:'',investigator:''}];
   return '<fieldset class="field"><legend class="lbl">'+legend+'</legend>'+
     (groups.length?'<select class="f grp" name="grp" aria-label="'+t('Fill in from a group')+'"><option value="">'+t('Fill in from a group…')+'</option>'+groups.slice().sort(byName).map(function(g){return '<option value="'+esc(g.id)+'">'+esc(g.name)+' ('+groupMembers(g).length+')</option>';}).join('')+'</select>':'')+
-    '<div class="seats">'+party.map(function(x){return seatHtml(x,ppl);}).join('')+'</div><div class="row"><button class="btn sm" type="button" data-f="addseat">'+t('+ Add a player')+'</button></div>'+
-    '<datalist id="dl-pl">'+ppl.map(function(n){return '<option value="'+esc(n)+'">';}).join('')+'</datalist></fieldset>';
+    '<div class="seats'+(ins?' has-ins':'')+'">'+party.map(function(x){return seatHtml(x,ppl,ins);}).join('')+'</div><div class="row"><button class="btn sm" type="button" data-f="addseat">'+t('+ Add a player')+'</button></div>'+
+    '<datalist id="dl-pl">'+ppl.map(function(n){return '<option value="'+esc(n)+'">';}).join('')+'</datalist>'+
+    (ins?'<datalist id="dl-ins">'+insanitiesUsed().map(function(n){return '<option value="'+esc(n)+'">';}).join('')+'</datalist>':'')+'</fieldset>';
 }
 function wireSeats(f){
-  var blank=seatHtml({player:'',investigator:''},knownPlayers());
+  var blank=seatHtml({player:'',investigator:''},knownPlayers(),!!f.querySelector('.seats.has-ins'));
   // picking a known player fills in their investigator (the one set on the Players tab, else the one they usually take), if
   // that seat has none yet
   f.addEventListener('change',function(e){var t=e.target;if(t.name!=='pp'||!t.value.trim())return;var s=t.closest('.seat'),iv=s&&s.querySelector('[name=pi]');
@@ -1066,10 +1075,13 @@ function wireSeats(f){
   f.addEventListener('click',function(e){
     var b=e.target.closest('[data-f]');if(!b)return;var k=b.getAttribute('data-f');
     if(k==='addseat'){var box=f.querySelector('.seats');if(box.children.length>=8)return;box.insertAdjacentHTML('beforeend',blank);if(!matchMedia('(pointer:coarse)').matches)box.lastElementChild.querySelector('input').focus();}
-    else if(k==='rmseat'){var all=f.querySelectorAll('.seat');if(all.length>1)b.closest('.seat').remove();else{b.closest('.seat').querySelectorAll('input').forEach(function(i){i.value='';});b.closest('.seat').querySelector('[name=pi]').value='';}}
+    else if(k==='rmseat'){var all=f.querySelectorAll('.seat');if(all.length>1)b.closest('.seat').remove();else{b.closest('.seat').querySelectorAll('input').forEach(function(i){i.value='';i.checked=false;});b.closest('.seat').querySelectorAll('select').forEach(function(i){i.value='';});}}
   });
 }
-function readSeats(f){var party=[];f.querySelectorAll('.seat').forEach(function(s){var a=s.querySelector('[name=pp]').value.trim(),b=s.querySelector('[name=pi]').value;if(b&&!MOM.isInvestigator(b))b='';if(a||b)party.push({player:a.slice(0,40),investigator:b});});return party;}
+function readSeats(f){var party=[];f.querySelectorAll('.seat').forEach(function(s){var a=s.querySelector('[name=pp]').value.trim(),b=s.querySelector('[name=pi]').value;if(b&&!MOM.isInvestigator(b))b='';if(!a&&!b)return;
+  var x={player:a.slice(0,40),investigator:b},on=s.querySelector('[name=pins]');
+  if(on&&on.checked){x.insane=true;var n=s.querySelector('[name=pinsn]').value.trim().replace(/\s+/g,' ').slice(0,60),r=s.querySelector('[name=pinsr]').value;if(n)x.insanity=n;if(r)x.insaneResult=r;}
+  party.push(x);});return party;}
 function invSelect(val,nm){
   var odd=val&&!MOM.isInvestigator(val);
   return '<select class="f" name="'+(nm||'pi')+'" aria-label="'+t('Investigator')+'"><option value="">'+t('Investigator…')+'</option>'+
@@ -1170,7 +1182,7 @@ function playForm(p,preset){
     '<div class="grid2"><label class="field"><span class="lbl">'+t('Date (optional)')+'</span><input class="f" type="date" name="date" value="'+esc(p.date||'')+'" max="'+today()+'"></label>'+
     '<label class="field"><span class="lbl">'+t('Attempt')+'</span><input class="f num" type="number" name="att" min="1" max="99" value="'+(p.attempts||1)+'" aria-describedby="att-h"><small class="note" id="att-h">'+t('Which try this was')+'</small></label></div>'+
     '<fieldset class="field"><legend class="lbl">'+t('Result')+'</legend><div class="seg big" role="radiogroup">'+[['pass',t('Won')],['fail',t('Lost')],['abandoned',t('Abandoned')]].map(function(r){return '<label class="'+r[0]+'"><input type="radio" name="res" value="'+r[0]+'"'+(res===r[0]?' checked':'')+' required><span>'+r[1]+'</span></label>';}).join('')+'</div></fieldset>'+
-    seatsHtml(party,t('Who played'))+
+    seatsHtml(party,t('Who played'),true)+
     '<div class="field"><label class="lbl" for="f-loc">'+t('Where (optional)')+'</label>'+placeCombo('loc',p.location).replace('name="loc"','name="loc" id="f-loc"')+'</div>'+
     '<div class="field"><label class="lbl" for="f-rules">'+t('Rules')+'</label>'+comboHtml({name:'rules',dl:'dl-rules',values:rulesUsed().map(rulesName),value:p.rules?rulesName(p.rules):'',max:80,ph:t(NORMAL),choose:t('Choose the rules'),other:t('Other rules…'),typeph:t('Type the rules')}).replace('name="rules"','name="rules" id="f-rules"')+'</div>'+
     '<label class="field"><span class="lbl">'+t('Notes')+'</span><textarea class="f" name="notes" rows="4" maxlength="4000" placeholder="'+t('What happened? Anything to remember next time?')+'">'+esc(p.notes||'')+'</textarea></label>'+
@@ -1186,6 +1198,11 @@ function playAgain(scId){
     party:(prev.party||[]).map(function(x){return {player:x.player||'',investigator:x.investigator||''};}),
     rules:prev.rules||'',location:prev.location||'',attempts:prev.result==='pass'?1:Math.min(99,(prev.attempts||1)+1)});
 }
+// who went insane in a play: name, their insanity and whether it won or lost them the game
+function insaneHtml(p){var l=(p.party||[]).filter(function(x){return x.insane;});if(!l.length)return '';
+  return '<div class="pv-ins"><span class="lbl">'+t('Went insane')+'</span><ul>'+l.map(function(x){
+    var who=x.player&&x.investigator?t('{player} as {inv}',{player:esc(x.player),inv:esc(x.investigator)}):esc(x.player||x.investigator||t('Unknown'));
+    return '<li><b>'+who+'</b>'+(x.insanity?' · '+esc(x.insanity):'')+(x.insaneResult?' '+(x.insaneResult==='pass'?'<span class="chip ok">'+t('Won because of it')+'</span>':'<span class="chip bad">'+t('Lost because of it')+'</span>'):'')+'</li>';}).join('')+'</ul></div>';}
 // A logged play, to read without editing: everything that was saved, the notes in full, with Edit and Play again.
 function viewPlay(p){
   var sc=scenById(p.scenarioId),name=esc(scName(p.scenarioId,p.scenarioName)),
@@ -1194,6 +1211,7 @@ function viewPlay(p){
     '<div class="dlg-head"><h2>'+(sc?'<a href="#" class="pl-sc" data-v="sc">'+name+'</a>':name)+'</h2><button class="x" type="button" data-close aria-label="'+t('Close')+'">×</button></div>'+
     '<div class="row tight pv-res">'+resChip(p.result)+(p.attempts>1?'<span class="pl-tries">'+tn('{n} try','{n} tries',p.attempts)+'</span>':'')+(meta?'<span class="pl-meta">'+meta+'</span>':'')+'</div>'+
     (p.party&&p.party.length?castHtml({party:p.party},true):'<p class="note">'+t('Players not recorded')+'</p>')+
+    insaneHtml(p)+
     '<p class="pv-rules"><span class="lbl">'+t('Rules')+'</span> '+esc(rulesName(p.rules||NORMAL))+'</p>'+
     (p.notes?'<div class="pv-notes"><span class="lbl">'+t('Notes')+'</span><p>'+esc(p.notes)+'</p></div>':'')+
     '<div class="row end">'+(sc?'<button class="btn" type="button" data-v="again">'+t('Play again')+'</button>':'')+'<button class="btn pri" type="button" data-v="edit">'+t('Edit')+'</button></div></div>',

@@ -129,7 +129,16 @@ const gviz={status:'ok',table:{cols:rows[0].map(l=>({label:l})),rows:rows.slice(
   await p.screenshot({path:out+'/3i-play-view.png'});
   await p.click('.pv [data-v=edit]');await p.waitForSelector('form[data-form=play]');
   await p.locator('.seat').nth(0).locator('[name=pp]').fill('Gerri');if(await p.locator('.dd-wrap.combo').count())await p.keyboard.press('Escape');
+  // mark Gerri's investigator insane: the details show once ticked, and are saved with the seat
+  assert.ok(!(await p.locator('.seat').nth(0).locator('[name=pinsn]').isVisible()),'insanity hidden until ticked');
+  await p.locator('.seat').nth(0).locator('[name=pins]').check();await p.locator('.seat').nth(0).locator('[name=pinsn]').fill('Paranoia');
+  await p.locator('.seat').nth(0).locator('[name=pinsr]').selectOption('fail');await p.screenshot({path:out+'/4g-insane.png'});
   await p.click('form[data-form=play] button[type=submit]');await p.waitForTimeout(200);
+  { const card=p.locator('.play',{hasText:'10:50 to Arkham'});assert.ok(await card.locator('.insmark').count(),'insane marked on the card');
+    await card.click();await p.waitForSelector('.pv');const ins=await p.locator('.pv-ins').textContent();
+    assert.ok(/Gerri as Tommy Muldoon/.test(ins)&&/Paranoia/.test(ins)&&/Lost because of it/.test(ins),'insanity shown: '+ins);
+    await p.screenshot({path:out+'/3j-play-view-insane.png'});await p.keyboard.press('Escape');
+  }
   // filters
   await p.selectOption('#fres','pass');assert.strictEqual(await p.locator('.plays > li').count(),6);
   await p.selectOption('#fpl','Gerri');assert.strictEqual(await p.locator('.plays > li').count(),2);

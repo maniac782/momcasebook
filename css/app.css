@@ -652,3 +652,19 @@ button.ipill:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .pv .lbl{display:block;margin-bottom:4px}
 .pv-rules .lbl{display:inline;margin:0 6px 0 0}
 .pv-notes p{margin:0;white-space:pre-line;font-size:16px;line-height:1.5;overflow-wrap:anywhere}
+
+/* went insane: a row under each seat on a play, its details shown once ticked */
+.seats.has-ins{gap:10px}
+.seats.has-ins .seat{padding-bottom:10px;border-bottom:1px solid var(--line)}
+.seats.has-ins .seat:last-child{border-bottom:0;padding-bottom:0}
+.ins{grid-column:1/-1;display:flex;flex-direction:column;gap:8px}
+.ins-tog{display:inline-flex;align-items:center;gap:8px;font-size:14.5px;color:var(--muted);cursor:pointer;width:max-content}
+.ins-tog input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+.ins-more{display:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.ins:has(.ins-on:checked) .ins-more{display:grid}
+.ins:has(.ins-on:checked) .ins-tog{color:var(--ink);font-weight:600}
+@media (max-width:420px){.ins-more{grid-template-columns:1fr}}
+.insmark{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--bad,var(--accent));border:1px solid currentColor;border-radius:4px;padding:0 4px;vertical-align:1px}
+.pv-ins ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.pv-ins li{font-size:15px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.pv-ins .chip{font-size:12.5px;padding:2px 8px}

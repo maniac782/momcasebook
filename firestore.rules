@@ -16,10 +16,13 @@ service cloud.firestore {
     function investigators() {
       return ['Agatha Crane', 'Carson Sinclair', 'Father Mateo', 'Minh Thi Phan', 'Preston Fairmont', 'Rita Young', 'Wendy Adams', 'William Yorick', '"Ashcan" Pete', 'Gloria Goldberg', 'Harvey Walters', 'Jenny Barnes', 'Joe Diamond', 'Kate Winthrop', 'Michael McGlen', 'Sister Mary', 'Amanda Sharpe', 'Bob Jenkins', 'Carolyn Fern', 'Darrell Simmons', 'Dexter Drake', 'Mandy Thompson', 'Monterey Jack', 'Vincent Lee', 'Akachi Onyele', 'Wilson Richards', 'Diana Stanley', 'Finn Edwards', 'Marie Lambeau', 'Tommy Muldoon', 'Charlie Kane', 'Lily Chen', 'Agnes Baker', 'Jim Culver', 'Silas Marsh', 'Trish Scarborough', 'Daniela Reyes', 'Leo Anderson', 'Norman Withers', 'Ursula Downs'];
     }
-    // A seat: a player's name (free text) and an official investigator, or '' when not recorded.
+    // A seat: a player's name (free text) and an official investigator, or '' when not recorded; on a play, optionally
+    // that they went insane, the insanity, and whether it won (pass) or lost (fail) them the game.
     function seatOk(s) {
-      return s is map && s.keys().hasOnly(['player','investigator']) && str(s.player, 40)
-        && s.investigator is string && (s.investigator == '' || s.investigator in investigators());
+      return s is map && s.keys().hasOnly(['player','investigator','insane','insanity','insaneResult']) && str(s.player, 40)
+        && s.investigator is string && (s.investigator == '' || s.investigator in investigators())
+        && (!('insane' in s) || s.insane is bool) && optStr(s, 'insanity', 60)
+        && (!('insaneResult' in s) || s.insaneResult in ['pass','fail']);
     }
     function partyOk(p) {
       return p is list && p.size() <= 8
